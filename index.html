@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning Congés — Takeda Lessines</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'IBM Plex Sans',sans-serif;background:#f0f4f8;color:#111827;display:flex;flex-direction:column;font-size:14px}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:#f0f4f8;display:flex;align-items:center;justify-content:center;z-index:9999}
+.lc{background:#fff;border-radius:14px;padding:36px 40px;box-shadow:0 8px 40px rgba(0,48,135,.13);width:360px}
+.lc-logo{color:#003087;font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
+.lc-logo span{color:#1a56db;font-weight:400}
+.lc-sub{color:#6b7280;font-size:12px;text-align:center;margin-bottom:28px}
+.lc-section{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:14px}
+.lc-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-bottom:12px}
+.lc-label{font-size:11px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+.lc-input{width:100%;background:#fff;border:1px solid #d1d5db;color:#111827;
+  font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:8px 12px;border-radius:7px;margin-bottom:10px}
+.lc-input:last-child{margin-bottom:0}
+.lc-err{color:#dc2626;font-size:12px;text-align:center;margin-top:-8px;margin-bottom:10px;display:none}
+.lc-btn{width:100%;background:#003087;border:none;color:#fff;
+  font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:700;
+  padding:11px;border-radius:8px;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.lc-btn:hover{opacity:.88}
+.lc-or{text-align:center;color:#9ca3af;font-size:12px;margin:12px 0}
+
+/* ── TOPBAR ── */
+.topbar{background:#003087;color:#fff;display:flex;align-items:center;height:50px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.tb-logo{font-size:13px;font-weight:700;letter-spacing:.04em;padding:0 18px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);height:100%;display:flex;align-items:center}
+.tb-logo span{color:#7ab3ff;font-weight:400}
+.main-tabs{display:flex;height:100%;padding:0 4px}
+.main-tab{background:none;border:none;color:rgba(255,255,255,.6);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;padding:0 16px;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;height:100%}
+.main-tab:hover{color:#fff}
+.main-tab.on{color:#fff;border-bottom-color:#7ab3ff}
+.yr-nav{display:flex;align-items:center;gap:6px;padding:0 14px;border-left:1px solid rgba(255,255,255,.15)}
+.yr-btn{background:none;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);font-size:16px;width:26px;height:26px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.yr-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.yr-lbl{font-size:14px;font-weight:700;min-width:44px;text-align:center}
+.user-badge{display:flex;align-items:center;gap:8px;padding:0 16px;border-left:1px solid rgba(255,255,255,.15);height:100%;margin-left:auto}
+.user-av{width:28px;height:28px;border-radius:50%;background:#1a56db;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.user-name{font-size:12px;font-weight:600}
+.user-role{font-size:10px;color:rgba(255,255,255,.6)}
+.btn-logout{background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer;padding:0 4px;line-height:1;transition:color .12s}
+.btn-logout:hover{color:#fff}
+
+/* ── LEGEND BAR ── */
+.legend-bar{background:#fff;border-bottom:1px solid #dde1e7;display:flex;align-items:center;gap:18px;padding:0 16px;height:36px;flex-shrink:0;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b7280;white-space:nowrap}
+.leg-sq{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.sq-jour{background:#60a5fa}.sq-nuit{background:#818cf8}.sq-ferie{background:#fbbf24}
+.sq-y{background:#facc15}.sq-o{background:#f97316}.sq-g{background:#22c55e}
+.leg-sep{width:1px;height:20px;background:#e5e7eb}
+
+/* ── MONTH NAV ── */
+.month-nav{background:#f8fafc;border-bottom:1px solid #dde1e7;display:flex;align-items:center;gap:2px;padding:0 12px;height:38px;flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.month-nav::-webkit-scrollbar{display:none}
+.mn-btn{background:none;border:none;color:#6b7280;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:5px;cursor:pointer;white-space:nowrap;transition:all .12s}
+.mn-btn:hover{color:#111827;background:#e5e7eb}
+.mn-btn.on{background:#003087;color:#fff}
+.mn-title{font-size:13px;font-weight:700;margin-left:auto;color:#111827;padding:0 8px;white-space:nowrap}
+.mn-filter select{background:#fff;border:1px solid #d1d5db;color:#374151;font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:3px 8px;border-radius:5px;margin-left:8px}
+
+/* ── VIEWS ── */
+.view{flex:1;overflow:auto;display:none}
+.view.on{display:block}
+.grid-area{flex:1;overflow:auto}
+.grid-area::-webkit-scrollbar{width:6px;height:6px}
+.grid-area::-webkit-scrollbar-track{background:#f0f4f8}
+.grid-area::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+
+/* ── PLANNING ── */
+.planning{min-width:max-content}
+.wk-block{margin-bottom:2px}
+.day-hdr{display:flex;align-items:stretch;position:sticky;top:0;z-index:40;border-bottom:2px solid}
+.jour-hdr{background:#0c2340;border-color:#1e3a5f}
+.nuit-hdr{background:#1a103d;border-color:#2e1a6e}
+.ferie-hdr{background:#422006;border-color:#78350f}
+.dh-lbl{width:50px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#94a3b8;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.1)}
+.dh-meta{width:190px;flex-shrink:0;padding:0 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid rgba(255,255,255,.1)}
+.dh-date{font-size:12px;font-weight:700;color:#e2e8f0}
+.dh-shift{font-size:10px;font-family:'IBM Plex Mono',monospace;display:flex;gap:6px;flex-wrap:wrap}
+.badge-jour{color:#93c5fd}.badge-nuit{color:#a5b4fc}.badge-ferie{color:#fcd34d}
+.dh-workers{display:flex}
+.w-hd{width:60px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;color:#94a3b8;text-align:center;padding:5px 2px;border-right:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.w-hd.me{color:#e2e8f0}
+.h-row{display:flex;height:30px;border-bottom:1px solid #e5e7eb}
+.h-row:hover{background:rgba(0,0,0,.02)}
+.h-lbl{width:50px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9ca3af;display:flex;align-items:center;justify-content:center;border-right:1px solid #dde1e7;background:#f8fafc}
+.h-sp{width:190px;flex-shrink:0;border-right:1px solid #dde1e7;background:#f8fafc}
+.c-cell{width:60px;flex-shrink:0;border-right:1px solid #e5e7eb;cursor:pointer;position:relative;transition:filter .1s;background:#fff}
+.c-cell:hover{filter:brightness(.94)}
+.c-cell.not-me{cursor:not-allowed;background:#f9fafb;opacity:.7}
+.c-cell.not-me:hover{filter:none}
+.c-cell.locked{cursor:default}
+.c-cell.locked:hover{filter:none}
+.c-cell.sy{background:#fefce8;border-color:#fde68a}
+.c-cell.sy::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#facc15;border-radius:2px 0 0 2px}
+.c-cell.so{background:#fff7ed;border-color:#fed7aa}
+.c-cell.so::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#f97316;border-radius:2px 0 0 2px}
+.c-cell.sg{background:#f0fdf4;border-color:#bbf7d0}
+.c-cell.sg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#22c55e;border-radius:2px 0 0 2px}
+.c-cell.t-formation,.c-cell.t-visite{background:#faf5ff;border-color:#d8b4fe}
+.c-cell.t-formation::after,.c-cell.t-visite::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#a855f7;border-radius:2px 0 0 2px}
+
+/* ── CALENDAR VIEW ── */
+.cal-wrap{padding:20px;min-width:900px}
+.cal-tabs{display:flex;gap:8px;margin-bottom:18px}
+.cal-tab{background:#fff;border:1px solid #d1d5db;color:#6b7280;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 16px;border-radius:6px;cursor:pointer;transition:all .12s}
+.cal-tab:hover{border-color:#003087;color:#003087}
+.cal-tab.on{background:#003087;border-color:#003087;color:#fff}
+
+/* Calendar grid view */
+.cal-year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cal-month-card{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.cal-month-title{background:#003087;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.cal-month-count{font-size:10px;font-weight:400;color:rgba(255,255,255,.65)}
+.cal-grid-inner{padding:8px}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+.cal-wd{font-size:9px;font-weight:600;text-transform:uppercase;color:#9ca3af;text-align:center;padding:2px 0}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;position:relative}
+.cal-day.empty{}
+.cal-day.jour{background:#dbeafe;color:#1e40af;cursor:pointer}
+.cal-day.nuit{background:#ede9fe;color:#4c1d95;cursor:pointer}
+.cal-day.ferie-worked{background:#fef3c7;color:#92400e;outline:2px solid #fbbf24;outline-offset:-2px;cursor:pointer}
+.cal-day.regular{background:#f1f5f9;color:#cbd5e1}
+.cal-day.has-cg::after{content:'';position:absolute;bottom:2px;right:2px;width:5px;height:5px;border-radius:50%}
+.cal-day.cg-g::after{background:#22c55e}
+.cal-day.cg-o::after{background:#f97316}
+.cal-day.cg-y::after{background:#facc15}
+
+/* ── BANK CARD VIEW ── */
+.card-section{padding:20px 0 10px}
+.card-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:14px;padding:0 4px}
+.cards-grid{display:flex;flex-wrap:wrap;gap:12px}
+
+.bcard{
+  width:340px;height:215px;
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,48,135,.15);
+  background:linear-gradient(135deg,#003087 0%,#1a56db 100%);
+  color:#fff;position:relative;flex-shrink:0;
+  font-family:'IBM Plex Mono',monospace;
+}
+.bcard-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:12px 14px 8px;
+}
+.bcard-logo{font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.04em}
+.bcard-logo span{opacity:.65;font-weight:400}
+.bcard-year{font-size:11px;opacity:.7;font-weight:500}
+.bcard-months{padding:0 10px;display:flex;flex-direction:column;gap:1px}
+.bcard-row{display:flex;align-items:center;gap:4px}
+.bcard-mlbl{font-size:7px;opacity:.55;width:22px;text-align:right;flex-shrink:0;text-transform:uppercase}
+.bcard-days{display:flex;gap:1px;flex:1}
+.bcard-day{
+  width:8px;height:14px;border-radius:1px;
+  position:relative;flex-shrink:0;
+}
+.bcard-day.jour{background:rgba(147,197,253,.85)}
+.bcard-day.nuit{background:rgba(167,139,250,.85)}
+.bcard-day.ferie-w{background:rgba(253,211,77,.9);outline:1px solid rgba(253,211,77,.5)}
+.bcard-day.off{background:rgba(255,255,255,.08)}
+.bcard-footer{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:8px 14px;
+  background:rgba(0,0,0,.15);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.bcard-stat{font-size:9px;opacity:.8;display:flex;flex-direction:column;gap:1px}
+.bcard-stat strong{font-size:11px;opacity:1}
+.bcard-legend{display:flex;gap:6px;align-items:center}
+.bcard-leg{display:flex;align-items:center;gap:3px;font-size:8px;opacity:.7}
+.bcard-leg-sq{width:7px;height:7px;border-radius:1px}
+
+/* ── MODAL ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .18s}
+.ov.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:10px;width:420px;max-width:96vw;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden;transform:translateY(10px);transition:transform .18s}
+.ov.open .modal{transform:translateY(0)}
+.modal-top{background:#003087;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.modal-top h3{font-size:14px;font-weight:700}
+.modal-top button{background:none;border:none;color:rgba(255,255,255,.7);font-size:18px;cursor:pointer;line-height:1}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.m-info{background:#f1f5f9;border-radius:6px;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#475569}
+.m-info strong{color:#0f172a}
+.m-row{display:flex;gap:10px}
+.m-field{display:flex;flex-direction:column;gap:4px;flex:1}
+.m-field label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+.m-field select,.m-field textarea{background:#f9fafb;border:1px solid #d1d5db;color:#111827;font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:7px 9px;border-radius:5px;width:100%}
+.m-field textarea{resize:vertical;min-height:52px}
+.stat-row{display:flex;gap:8px}
+.stat-btn{flex:1;padding:8px 4px;border-radius:6px;border:2px solid transparent;font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .12s}
+.sb-y{background:#fefce8;color:#713f12}.sb-y.on{border-color:#facc15;background:#fef9c3}
+.sb-o{background:#fff7ed;color:#9a3412}.sb-o.on{border-color:#f97316;background:#ffedd5}
+.sb-g{background:#f0fdf4;color:#166534}.sb-g.on{border-color:#22c55e;background:#dcfce7}
+.modal-foot{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb}
+.btn-del{background:#fee2e2;border:none;color:#b91c1c;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border-radius:5px;cursor:pointer;margin-right:auto}
+.btn-cancel{background:none;border:1px solid #d1d5db;color:#6b7280;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border-radius:5px;cursor:pointer}
+.btn-save{background:#003087;border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:700;padding:7px 16px;border-radius:5px;cursor:pointer}
+
+
+/* ── TEAM MANAGEMENT ── */
+.team-section{margin-bottom:28px}
+.team-section-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.team-table{width:100%;border-collapse:collapse;font-size:13px}
+.team-table th{background:#003087;color:#fff;padding:9px 14px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.team-table td{padding:9px 14px;border-bottom:1px solid #e5e7eb;vertical-align:middle}
+.team-table tr:hover td{background:#f8fafc}
+.role-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:12px;white-space:nowrap}
+.role-cm{background:#fef3c7;color:#92400e}
+.role-sr{background:#e0e7ff;color:#3730a3}
+.role-1l{background:#d1fae5;color:#065f46}
+.role-pv{background:#fce7f3;color:#9d174d}
+.role-tc{background:#f1f5f9;color:#475569}
+.presence-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.presence-full{background:#dcfce7;color:#166534}
+.presence-part{background:#fef9c3;color:#713f12}
+.presence-inactive{background:#f1f5f9;color:#9ca3af}
+.btn-icon{background:none;border:1px solid #d1d5db;color:#6b7280;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:12px;transition:all .12s}
+.btn-icon:hover{background:#f1f5f9;color:#111827}
+.btn-icon.danger:hover{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.btn-add-member{background:#003087;border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:700;padding:6px 14px;border-radius:6px;cursor:pointer;transition:opacity .12s}
+.btn-add-member:hover{opacity:.85}
+.team-form{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-top:12px;display:none}
+.team-form.open{display:block}
+.tf-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.tf-field{display:flex;flex-direction:column;gap:4px}
+.tf-field label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+.tf-field input,.tf-field select,.tf-field textarea{background:#fff;border:1px solid #d1d5db;color:#111827;font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:7px 9px;border-radius:5px;width:100%}
+.tf-field textarea{resize:vertical;min-height:48px}
+.tf-actions{display:flex;gap:8px;justify-content:flex-end}
+.tf-btn-cancel{background:none;border:1px solid #d1d5db;color:#6b7280;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 14px;border-radius:5px;cursor:pointer}
+.tf-btn-save{background:#003087;border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:700;padding:6px 14px;border-radius:5px;cursor:pointer}
+.team-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:#374151}
+.toggle-sw{width:32px;height:18px;background:#d1d5db;border-radius:9px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-sw.on{background:#003087}
+.toggle-sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-sw.on::after{transform:translateX(14px)}
+/* ── HISTORY ── */
+.hist-table{width:100%;border-collapse:collapse;font-size:12px}
+.hist-table th{background:#003087;color:#fff;padding:8px 12px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.hist-table td{padding:8px 12px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+.hist-table tr:hover td{background:#f8fafc}
+.hist-user{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:4px}
+.hist-action{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px}
+.hist-create{background:#dcfce7;color:#166534}
+.hist-edit{background:#fef9c3;color:#713f12}
+.hist-delete{background:#fee2e2;color:#991b1b}
+.hist-filter{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.hist-filter select,.hist-filter input{background:#fff;border:1px solid #d1d5db;color:#374151;font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:5px 10px;border-radius:5px}
+.hist-count{font-size:12px;color:#6b7280;margin-left:auto}
+
+/* ── TOOLTIP ── */
+.tip{position:fixed;background:#1e293b;color:#e2e8f0;border-radius:5px;padding:5px 9px;font-size:11px;font-family:'IBM Plex Mono',monospace;pointer-events:none;z-index:999;opacity:0;transition:opacity .1s;white-space:nowrap}
+.tip.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="lc-logo">Takeda <span>Lessines</span></div>
+    <div class="lc-sub">Planning congés — Équipe weekend</div>
+
+    <!-- Validators: login + password -->
+    <div class="lc-section">
+      <div class="lc-section-title">Validateurs (YA / VTF)</div>
+      <label class="lc-label">Identifiant</label>
+      <input class="lc-input" id="loginId" placeholder="YA ou VTF" autocomplete="off">
+      <label class="lc-label">Mot de passe</label>
+      <input class="lc-input" id="loginPwd" type="password" placeholder="••••••••" autocomplete="off"
+        onkeydown="if(event.key==='Enter')doValidatorLogin()">
+      <div class="lc-err" id="loginErr">Identifiant ou mot de passe incorrect.</div>
+      <button class="lc-btn" onclick="doValidatorLogin()">Connexion validateur</button>
+    </div>
+
+    <div class="lc-or">— ou —</div>
+
+    <!-- Technicians: select only -->
+    <div class="lc-section">
+      <div class="lc-section-title">Techniciens</div>
+      <label class="lc-label">Votre nom</label>
+      <select class="lc-input" id="loginSel"></select>
+      <button class="lc-btn" style="background:#1a56db" onclick="doTechLogin()">Accéder au planning</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar" style="display:none">
+  <div class="tb-logo">Takeda <span>Lessines</span></div>
+  <div class="main-tabs">
+    <button class="main-tab on" onclick="switchTab('planning',this)">📋 Planning</button>
+    <button class="main-tab" onclick="switchTab('calendar',this)">📅 Calendrier</button>
+    <button class="main-tab" id="tabHistory" style="display:none" onclick="switchTab('history',this)">📜 Historique</button>
+    <button class="main-tab" id="tabTeam" style="display:none" onclick="switchTab('team',this)">👥 Équipe</button>
+  </div>
+  <div class="yr-nav">
+    <button class="yr-btn" onclick="chgYear(-1)">‹</button>
+    <div class="yr-lbl" id="yrLbl">2026</div>
+    <button class="yr-btn" onclick="chgYear(1)">›</button>
+  </div>
+  <div class="user-badge">
+    <div class="user-av" id="uAv"></div>
+    <div><div class="user-name" id="uName"></div><div class="user-role" id="uRole"></div></div>
+    <button class="btn-logout" onclick="logout()" title="Se déconnecter">⇠</button>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend-bar" id="legendBar" style="display:none">
+  <div class="leg"><div class="leg-sq sq-jour"></div>Shift Jour (06h–18h)</div>
+  <div class="leg"><div class="leg-sq sq-nuit"></div>Shift Nuit (18h–06h)</div>
+  <div class="leg"><div class="leg-sq sq-ferie"></div>Férié ven./lun. travaillé</div>
+  <div class="leg-sep"></div>
+  <div class="leg"><div class="leg-sq sq-y"></div>Planifié</div>
+  <div class="leg"><div class="leg-sq sq-o"></div>En attente</div>
+  <div class="leg"><div class="leg-sq sq-g"></div>Validé</div>
+  <div class="leg"><div class="leg-sq" style="background:#a855f7"></div>Formation / Visite médicale</div>
+</div>
+
+<!-- MONTH NAV -->
+<div class="month-nav" id="monthNav" style="display:none">
+  <div id="mnBtns" style="display:flex;gap:2px"></div>
+  <div class="mn-title" id="mnTitle"></div>
+  <div class="mn-filter">
+    <select id="filterW" onchange="renderPlanning()"></select>
+  </div>
+  <button style="background:#003087;border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:700;padding:5px 14px;border-radius:5px;cursor:pointer;margin-left:8px;white-space:nowrap" onclick="openQuickRequest()">+ Demande de congé</button>
+</div>
+
+<!-- PLANNING VIEW -->
+<div class="view on grid-area" id="vPlanning">
+  <div class="planning" id="planning"></div>
+</div>
+
+<!-- CALENDAR VIEW -->
+<div class="view grid-area" id="vCalendar">
+  <div class="cal-wrap" id="calWrap"></div>
+</div>
+
+<!-- TEAM VIEW -->
+<div class="view grid-area" id="vTeam"><div id="teamWrap" style="padding:20px;min-width:700px"></div></div>
+
+<!-- HISTORY VIEW -->
+<div class="view grid-area" id="vHistory">
+  <div id="histWrap" style="padding:20px;min-width:600px"></div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<!-- MODAL -->
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="modal-top"><h3 id="mTitle">Nouveau congé</h3><button onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="m-info" id="mInfo"></div>
+      <div class="m-row">
+        <div class="m-field"><label>Travailleur</label><select id="mWorker"></select></div>
+        <div class="m-field"><label>Journée</label><select id="mDay" onchange="onDayChange()"></select></div>
+      </div>
+      <div class="m-field"><label>Motif</label>
+        <select id="mType">
+          <option value="conge">Congé</option>
+          <option value="formation">Formation</option>
+          <option value="visite">Visite médicale</option>
+        </select>
+      </div>
+      <div class="m-field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#6b7280">
+          <input type="checkbox" id="mFullDay" onchange="toggleFullDay(this)" style="width:15px;height:15px;cursor:pointer;accent-color:#003087">
+          <span>Journée entière</span>
+        </label>
+      </div>
+      <div class="m-row" id="hoursRow">
+        <div class="m-field"><label>Heure début</label><select id="mH1"></select></div>
+        <div class="m-field"><label>Heure fin</label><select id="mH2"></select></div>
+      </div>
+      <div class="m-field"><label>Statut</label>
+        <div class="stat-row">
+          <button class="stat-btn sb-y on" data-s="sy" onclick="pickStat(this)">🟡 Planifié</button>
+          <button class="stat-btn sb-o" data-s="so" onclick="pickStat(this)" id="btnSo">🟠 En attente</button>
+          <button class="stat-btn sb-g" data-s="sg" onclick="pickStat(this)" id="btnSg">🟢 Validé</button>
+        </div>
+      </div>
+      <div class="m-field"><label>Motif (optionnel)</label><textarea id="mMotif" rows="2"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-del" id="btnDel" style="display:none" onclick="delConge()">Supprimer</button>
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-save" onclick="saveConge()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIG — changer les mots de passe ici
+// ══════════════════════════════════════════════════
+const VALIDATOR_CREDS = { YA:'takeda2026ya', VTF:'takeda2026vtf' };
+const VALIDATORS = Object.keys(VALIDATOR_CREDS);
+
+// Default team — overridden by store.team if set
+const DEFAULT_TEAM = [
+  {id:'JNY',  role:'Technicien 1st Line',   fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'JMHC', role:'Technicien polyvalent', fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'MBR',  role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'FT',   role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'FV',   role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'JCPT', role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'STN',  role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'FTY',  role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'DRC',  role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'MOAT', role:'Technicien',            fullYear:true,  dateDebut:'',dateFin:'',remarque:''},
+  {id:'NDBC', role:'Technicien polyvalent', fullYear:false, dateDebut:'',dateFin:'',remarque:'Remplaçant JMHC'},
+];
+
+const VALIDATOR_TEAM = [
+  {id:'YA',  role:'Contremaître',       fullYear:true, dateDebut:'',dateFin:'',remarque:''},
+  {id:'VTF', role:'Technicien senior',  fullYear:true, dateDebut:'',dateFin:'',remarque:''},
+];
+
+const ROLES = ['Contremaître','Technicien senior','Technicien 1st Line','Technicien polyvalent','Technicien'];
+
+function getTeam(){ return store.team || DEFAULT_TEAM.map(m=>({...m})); }
+function getTechnicians(){ return getTeam().map(m=>m.id); }
+function getAllWorkers(){ return [...VALIDATORS, ...getTechnicians()]; }
+const MONTHS   = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const MONTHS_S = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const DAYS_S   = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+
+// ══════════════════════════════════════════════════
+// HOLIDAYS ENGINE (calcul automatique)
+// ══════════════════════════════════════════════════
+function easterSunday(Y){
+  const a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,
+    f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,
+    m2=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m2+114)/31),
+    dy=((h+l-7*m2+114)%31)+1;
+  return new Date(Y,mo-1,dy);
+}
+function getHolidays(Y){
+  const H={};
+  const fixed=[[1,1,"Jour de l'An"],[5,1,"Fête du Travail"],[7,21,"Fête Nationale"],
+    [8,15,"Assomption"],[11,1,"Toussaint"],[11,11,"Armistice"],[12,25,"Noël"]];
+  fixed.forEach(([m,d,n])=>H[`${Y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`]=n);
+  const E=easterSunday(Y);
+  const addE=(o,n)=>{const d=new Date(E);d.setDate(d.getDate()+o);H[d.toISOString().slice(0,10)]=n;};
+  addE(0,'Dimanche de Pâques');addE(1,'Lundi de Pâques');
+  addE(39,'Ascension');addE(49,'Dimanche de Pentecôte');addE(50,'Lundi de Pentecôte');
+  return H;
+}
+
+// ══════════════════════════════════════════════════
+// SHIFTS ENGINE
+// ══════════════════════════════════════════════════
+function isoWeek(d){
+  const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()+3-(t.getDay()+6)%7);
+  const w1=new Date(t.getFullYear(),0,4);
+  return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7);
+}
+function isPair(ds){return isoWeek(new Date(ds))%2===0}
+
+function buildShifts(year){
+  const F=getHolidays(year);const out=[];
+  const d=new Date(year,0,1),end=new Date(year,11,31);
+  while(d<=end){
+    const wd=d.getDay(),ds=d.toISOString().slice(0,10);
+    const ferie=!!F[ds];
+    let type=null,ref=ds,ferieWorked=false;
+    if(wd===6) type='Samedi';
+    else if(wd===0) type='Dimanche';
+    else if(ferie&&wd===5){// Vendredi férié → rattaché au samedi suivant
+      type='Férié';ferieWorked=true;
+      const s=new Date(d);s.setDate(s.getDate()+1);ref=s.toISOString().slice(0,10);
+    } else if(ferie&&wd===1){// Lundi férié → rattaché au dimanche précédent
+      type='Férié';ferieWorked=true;
+      const s=new Date(d);s.setDate(s.getDate()-1);ref=s.toISOString().slice(0,10);
+    }
+    if(type){
+      const pair=isPair(ref);
+      const m=d.getMonth();
+      const lbl=String(d.getDate()).padStart(2,'0')+'/'+String(m+1).padStart(2,'0');
+      out.push({
+        date:ds,lbl,month:m,day:d.getDate(),weekday:wd,type,
+        shift:pair?'jour':'nuit',
+        hours:pair?[6,7,8,9,10,11,12,13,14,15,16,17]:[18,19,20,21,22,23,0,1,2,3,4,5],
+        ferie:ferieWorked,ferieNom:F[ds]||'',year
+      });
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return out;
+}
+
+function groupPairs(shifts){
+  const g=[];let i=0;
+  while(i<shifts.length){
+    const s=shifts[i];
+    if(i+1<shifts.length){
+      const n=shifts[i+1];
+      if((new Date(n.date)-new Date(s.date))/864e5<=2&&s.shift===n.shift){g.push([s,n]);i+=2;continue;}
+    }
+    g.push([s]);i++;
+  }
+  return g;
+}
+function hlbl(h){return String(h).padStart(2,'0')+'h'}
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let currentUser=null;
+let curYear=2026,curMonth=0,filterW='',curView='planning',calSubView='grid';
+let SHIFTS=[];
+let store={},gid=1,activeMap={},history=[];
+
+function getActive(y){
+  if(!activeMap[y]){
+    // Default active = validators + full-year technicians
+    const team=getTeam();
+    activeMap[y]=[...VALIDATORS,...team.filter(m=>m.fullYear).map(m=>m.id)];
+  }
+  return activeMap[y];
+}
+function getConges(y){if(!store[y])store[y]={};return store[y];}
+function load(){try{const d=JSON.parse(localStorage.getItem('tkd_app_v6')||'{}');store=d.store||{};gid=d.gid||1;activeMap=d.activeMap||{};history=d.history||[];if(d.team)store.team=d.team;}catch(e){}}
+function save(){localStorage.setItem('tkd_app_v6',JSON.stringify({store,gid,activeMap,history,team:store.team||null}));}
+function logAction(action,detail){
+  const now=new Date();
+  history.unshift({
+    ts:now.toISOString(),
+    date:now.toLocaleDateString('fr-BE'),
+    time:now.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}),
+    user:currentUser?.id||'?',
+    action,detail
+  });
+  if(history.length>500) history=history.slice(0,500); // cap at 500 entries
+}
+
+// ══════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════
+function initLogin(){
+  const sel=document.getElementById('loginSel');
+  sel.innerHTML=getTechnicians().map(id=>{
+    const m=getTeam().find(x=>x.id===id);
+    return `<option value="${id}">${id}${m?' — '+m.role:''}</option>`;
+  }).join('');
+}
+
+function doValidatorLogin(){
+  const id=document.getElementById('loginId').value.trim().toUpperCase();
+  const pwd=document.getElementById('loginPwd').value;
+  const err=document.getElementById('loginErr');
+  if(VALIDATOR_CREDS[id]&&VALIDATOR_CREDS[id]===pwd){
+    err.style.display='none';
+    startSession({id,isValidator:true});
+  } else {
+    err.style.display='block';
+    document.getElementById('loginPwd').value='';
+  }
+}
+
+function doTechLogin(){
+  const id=document.getElementById('loginSel').value;
+  startSession({id,isValidator:false});
+}
+
+function startSession(user){
+  currentUser=user;
+  // If user is a part-time/inactive tech, auto-activate them for curYear when they log in
+  if(!VALIDATORS.includes(user.id)){
+    const act=getActive(curYear);
+    if(!act.includes(user.id)){act.push(user.id);save();}
+  }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('legendBar').style.display='flex';
+  document.getElementById('monthNav').style.display='flex';
+  document.getElementById('tabHistory').style.display=user.isValidator?'inline-block':'none';
+  document.getElementById('tabTeam').style.display=user.isValidator?'inline-block':'none';
+  // Show real role in badge
+  const allTeam=[...VALIDATOR_TEAM,...getTeam()];
+  const member=allTeam.find(m=>m.id===user.id);
+  document.getElementById('uRole').textContent=member?member.role:(user.isValidator?'Validateur':'Technicien');
+  document.getElementById('uAv').textContent=user.id.slice(0,2);
+  document.getElementById('uName').textContent=user.id;
+  document.getElementById('uRole').textContent=user.isValidator?'Validateur':'Technicien';
+  rebuildYear();buildFilter();renderAll();
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('legendBar').style.display='none';
+  document.getElementById('monthNav').style.display='none';
+  document.getElementById('loginPwd').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+
+// ══════════════════════════════════════════════════
+// YEAR / TABS
+// ══════════════════════════════════════════════════
+function rebuildYear(){SHIFTS=buildShifts(curYear);document.getElementById('yrLbl').textContent=curYear;}
+function chgYear(d){curYear+=d;curMonth=0;rebuildYear();buildFilter();renderAll();}
+
+function switchTab(v,btn){
+  curView=v;
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('vPlanning').classList.toggle('on',v==='planning');
+  document.getElementById('vCalendar').classList.toggle('on',v==='calendar');
+  document.getElementById('vHistory').classList.toggle('on',v==='history');
+  document.getElementById('vTeam').classList.toggle('on',v==='team');
+  document.getElementById('monthNav').style.display=v==='planning'?'flex':'none';
+  if(v==='calendar') renderCalendar();
+  if(v==='history') renderHistory();
+  if(v==='team') renderTeam();
+}
+
+// ══════════════════════════════════════════════════
+// MONTH NAV
+// ══════════════════════════════════════════════════
+function renderMonthNav(){
+  const c=document.getElementById('mnBtns');c.innerHTML='';
+  MONTHS_S.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.className='mn-btn'+(i===curMonth?' on':'');
+    b.textContent=m;
+    b.onclick=()=>{curMonth=i;renderPlanning();renderMonthNav();};
+    c.appendChild(b);
+  });
+  document.getElementById('mnTitle').textContent=`${MONTHS[curMonth]} ${curYear}`;
+}
+
+function buildFilter(){
+  const active=getActive(curYear);
+  const sel=document.getElementById('filterW');
+  sel.innerHTML='<option value="">Tous les travailleurs</option>'+
+    active.map(w=>`<option value="${w}"${w===filterW?' selected':''}>${w}${w===currentUser?.id?' (moi)':''}</option>`).join('');
+  sel.onchange=()=>{filterW=sel.value;renderPlanning();};
+}
+
+// ══════════════════════════════════════════════════
+// PLANNING RENDER
+// ══════════════════════════════════════════════════
+function renderPlanning(){
+  const pl=document.getElementById('planning');pl.innerHTML='';
+  const active=getActive(curYear);
+  const workers=filterW?[filterW]:active;
+  const mShifts=SHIFTS.filter(s=>s.month===curMonth);
+  const pairs=groupPairs(mShifts);
+  const conges=getConges(curYear);
+
+  pairs.forEach(grp=>{
+    const block=document.createElement('div');block.className='wk-block';
+    grp.forEach(shift=>{
+      const isJ=shift.shift==='jour',dayN=DAYS_S[shift.weekday];
+      const hdrClass=shift.ferie?'ferie-hdr':isJ?'jour-hdr':'nuit-hdr';
+      const hdr=document.createElement('div');
+      hdr.className='day-hdr '+hdrClass;
+      hdr.innerHTML=`<div class="dh-lbl">h</div>
+        <div class="dh-meta">
+          <div class="dh-date">${dayN} ${shift.lbl}</div>
+          <div class="dh-shift">
+            <span class="${isJ?'badge-jour':'badge-nuit'}">${isJ?'☀ Jour 06h–18h':'☾ Nuit 18h–06h'}</span>
+            ${shift.ferie?`<span class="badge-ferie">★ ${shift.ferieNom}</span>`:''}
+          </div>
+        </div>
+        <div class="dh-workers">${workers.map(w=>`<div class="w-hd me">${w}</div>`).join('')}</div>`;
+      block.appendChild(hdr);
+
+      shift.hours.forEach(h=>{
+        const row=document.createElement('div');row.className='h-row';
+        row.innerHTML=`<div class="h-lbl">${hlbl(h)}</div><div class="h-sp"></div>`;
+        workers.forEach(w=>{
+          const key=`${shift.date}|${w}|${h}`;
+          const cg=conges[key];
+          const isMe=w===currentUser?.id;
+          const canEdit=isMe||currentUser?.isValidator;
+          const locked=cg?.stat==='sg'&&!currentUser?.isValidator;
+          const cell=document.createElement('div');
+          let typeClass='';
+          if(cg?.type==='formation') typeClass=' t-formation';
+          else if(cg?.type==='visite') typeClass=' t-visite';
+          cell.className='c-cell'+(cg?' '+cg.stat:'')+typeClass+(canEdit&&!locked?'':' not-me')+(locked?' locked':'');
+          if(canEdit&&!locked){
+            cell.onclick=()=>openModal(shift,w,h,key);
+            cell.onmouseenter=e=>showTip(e,shift,w,h,cg);
+            cell.onmouseleave=hideTip;
+          } else if(!canEdit){
+            cell.title='Seul '+w+' ou un validateur peut modifier cette case';
+          }
+          row.appendChild(cell);
+        });
+        block.appendChild(row);
+      });
+    });
+    pl.appendChild(block);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// CALENDAR RENDER
+// ══════════════════════════════════════════════════
+function renderCalendar(){
+  const wrap=document.getElementById('calWrap');wrap.innerHTML='';
+
+  // Sub-tabs
+  const tabs=document.createElement('div');tabs.className='cal-tabs';
+  tabs.innerHTML=`
+    <button class="cal-tab${calSubView==='grid'?' on':''}" onclick="switchCalSub('grid',this)">📅 Vue mensuelle</button>
+    <button class="cal-tab${calSubView==='card'?' on':''}" onclick="switchCalSub('card',this)">💳 Vue carte annuelle</button>`;
+  wrap.appendChild(tabs);
+
+  if(calSubView==='grid') renderCalGrid(wrap);
+  else renderCalCard(wrap);
+}
+
+function switchCalSub(v,btn){
+  calSubView=v;
+  document.querySelectorAll('.cal-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const wrap=document.getElementById('calWrap');
+  // Remove content below tabs
+  while(wrap.children.length>1) wrap.removeChild(wrap.lastChild);
+  if(v==='grid') renderCalGrid(wrap);
+  else renderCalCard(wrap);
+}
+
+function renderCalGrid(wrap){
+  const F=getHolidays(curYear);
+  const conges=getConges(curYear);
+  const yearGrid=document.createElement('div');yearGrid.className='cal-year-grid';
+
+  for(let m=0;m<12;m++){
+    const daysInMonth=new Date(curYear,m+1,0).getDate();
+    const first=new Date(curYear,m,1);
+    const startWd=(first.getDay()+6)%7;
+    const mShifts=SHIFTS.filter(s=>s.month===m);
+    const mJ=mShifts.filter(s=>s.shift==='jour').length;
+    const mN=mShifts.filter(s=>s.shift==='nuit').length;
+
+    const card=document.createElement('div');card.className='cal-month-card';
+    card.innerHTML=`
+      <div class="cal-month-title">
+        <span>${MONTHS[m]}</span>
+        <span class="cal-month-count">☀ ${mJ} · ☾ ${mN}</span>
+      </div>
+      <div class="cal-grid-inner">
+        <div class="cal-weekdays">${['L','M','M','J','V','S','D'].map(d=>`<div class="cal-wd">${d}</div>`).join('')}</div>
+        <div class="cal-days" id="cd_${m}"></div>
+      </div>`;
+    yearGrid.appendChild(card);
+
+    setTimeout(()=>{
+      const el=document.getElementById(`cd_${m}`);if(!el)return;
+      el.innerHTML='';
+      for(let i=0;i<startWd;i++){const e=document.createElement('div');e.className='cal-day empty';el.appendChild(e);}
+      for(let d=1;d<=daysInMonth;d++){
+        const ds=`${curYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const shift=SHIFTS.find(s=>s.date===ds);
+        const isFerie=!!F[ds]; // any holiday
+        const isWorkedFerie=shift?.ferie; // only Fri/Mon feries
+        const e=document.createElement('div');e.className='cal-day';e.textContent=d;
+
+        if(shift){
+          // Highlight: ferie only if it's a worked Fri/Mon ferie
+          if(isWorkedFerie) e.classList.add('ferie-worked');
+          else e.classList.add(shift.shift);
+          e.title=`${shift.lbl} · Shift ${shift.shift==='jour'?'Jour 06h–18h':'Nuit 18h–06h'}${isWorkedFerie?' · ★ '+shift.ferieNom:''}`;
+          // Congé dots
+          const keys=Object.keys(conges).filter(k=>k.startsWith(ds+'|'));
+          if(keys.length){
+            const stats=keys.map(k=>conges[k].stat);
+            if(stats.includes('sg')) e.classList.add('has-cg','cg-g');
+            else if(stats.includes('so')) e.classList.add('has-cg','cg-o');
+            else e.classList.add('has-cg','cg-y');
+          }
+          e.style.cursor='pointer';
+          e.onclick=()=>{curMonth=m;switchTab('planning',document.querySelectorAll('.main-tab')[0]);renderAll();};
+        } else {
+          e.classList.add('regular');
+          // Show other fixed holidays greyed out (not Fri/Mon worked feries)
+          if(isFerie) e.title='★ '+F[ds]+' (non presté)';
+        }
+        el.appendChild(e);
+      }
+    },0);
+  }
+  wrap.appendChild(yearGrid);
+}
+
+function renderCalCard(wrap){
+  const F=getHolidays(curYear);
+  const conges=getConges(curYear);
+  // Build full year day map
+  const dayMap={};
+  for(let m=0;m<12;m++){
+    const dim=new Date(curYear,m+1,0).getDate();
+    for(let d=1;d<=dim;d++){
+      const ds=`${curYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const shift=SHIFTS.find(s=>s.date===ds);
+      dayMap[ds]={shift,ferie:shift?.ferie,ferieNom:shift?.ferieNom};
+    }
+  }
+
+  const totalJ=SHIFTS.filter(s=>s.shift==='jour').length;
+  const totalN=SHIFTS.filter(s=>s.shift==='nuit').length;
+  const totalF=SHIFTS.filter(s=>s.ferie).length;
+
+  const section=document.createElement('div');section.className='card-section';
+  section.innerHTML=`<div class="card-title">Vue synthétique ${curYear} — Format carte</div>`;
+
+  const grid=document.createElement('div');grid.className='cards-grid';
+
+  // One card per year (full year overview)
+  const card=document.createElement('div');card.className='bcard';
+
+  // Build month rows
+  let monthRowsHTML='';
+  for(let m=0;m<12;m++){
+    const dim=new Date(curYear,m+1,0).getDate();
+    let daysHTML='';
+    for(let d=1;d<=dim;d++){
+      const ds=`${curYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const info=dayMap[ds];
+      let cls='off';
+      if(info?.shift){
+        if(info.ferie) cls='ferie-w';
+        else cls=info.shift.shift;
+      }
+      const hasConge=Object.keys(conges).some(k=>k.startsWith(ds+'|'));
+      daysHTML+=`<div class="bcard-day ${cls}" title="${ds}${info?.shift?' · '+(info.shift.shift==='jour'?'Jour 06h-18h':'Nuit 18h-06h'):''}${info?.ferie?' · ★ '+info.ferieNom:''}${hasConge?' · congé':''}"></div>`;
+    }
+    // Pad to 31
+    for(let d=dim;d<31;d++) daysHTML+=`<div class="bcard-day off" style="opacity:.3"></div>`;
+    monthRowsHTML+=`<div class="bcard-row"><div class="bcard-mlbl">${MONTHS_S[m]}</div><div class="bcard-days">${daysHTML}</div></div>`;
+  }
+
+  card.innerHTML=`
+    <div class="bcard-header">
+      <div class="bcard-logo">Takeda <span>Lessines</span></div>
+      <div class="bcard-year">${curYear}</div>
+    </div>
+    <div class="bcard-months">${monthRowsHTML}</div>
+    <div class="bcard-footer">
+      <div class="bcard-stat"><strong>${totalJ+totalN}</strong>jours prestés</div>
+      <div class="bcard-stat"><strong style="color:#93c5fd">${totalJ}</strong>Jour</div>
+      <div class="bcard-stat"><strong style="color:#a5b4fc">${totalN}</strong>Nuit</div>
+      <div class="bcard-stat"><strong style="color:#fcd34d">${totalF}</strong>Fériés</div>
+      <div class="bcard-legend">
+        <div class="bcard-leg"><div class="bcard-leg-sq" style="background:rgba(147,197,253,.85)"></div>Jour</div>
+        <div class="bcard-leg"><div class="bcard-leg-sq" style="background:rgba(167,139,250,.85)"></div>Nuit</div>
+        <div class="bcard-leg"><div class="bcard-leg-sq" style="background:rgba(253,211,77,.9)"></div>Férié</div>
+      </div>
+    </div>`;
+
+  grid.appendChild(card);
+  section.appendChild(grid);
+
+  // Per-worker cards (validators only or self)
+  const active=getActive(curYear);
+  const viewWorkers=currentUser?.isValidator?active:[currentUser?.id].filter(Boolean);
+  const workerSection=document.createElement('div');workerSection.className='card-section';
+  workerSection.innerHTML=`<div class="card-title">Vue par technicien — Congés validés (🟢)</div>`;
+  const wGrid=document.createElement('div');wGrid.className='cards-grid';
+
+  viewWorkers.forEach(w=>{
+    const wCard=document.createElement('div');wCard.className='bcard';
+    wCard.style.background='linear-gradient(135deg,#0f172a 0%,#1e293b 100%)';
+    let mRowsHTML='';
+    for(let m=0;m<12;m++){
+      const dim=new Date(curYear,m+1,0).getDate();
+      let dHTML='';
+      for(let d=1;d<=dim;d++){
+        const ds=`${curYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const shift=SHIFTS.find(s=>s.date===ds);
+        let cls='off';
+        if(shift){cls=shift.shift;}
+        // Check conges for this worker
+        const keys=Object.keys(conges).filter(k=>k.startsWith(ds+'|'+w+'|'));
+        let cgCls='';
+        if(keys.length){
+          const stats=keys.map(k=>conges[k].stat);
+          if(stats.includes('sg')) cgCls=' style="outline:2px solid #22c55e;outline-offset:-2px"';
+          else if(stats.includes('so')) cgCls=' style="outline:2px solid #f97316;outline-offset:-2px"';
+          else cgCls=' style="outline:2px solid #facc15;outline-offset:-2px"';
+        }
+        dHTML+=`<div class="bcard-day ${cls}"${cgCls}></div>`;
+      }
+      for(let d=dim;d<31;d++) dHTML+=`<div class="bcard-day off" style="opacity:.2"></div>`;
+      mRowsHTML+=`<div class="bcard-row"><div class="bcard-mlbl">${MONTHS_S[m]}</div><div class="bcard-days">${dHTML}</div></div>`;
+    }
+    const wConges=Object.keys(conges).filter(k=>k.split('|')[1]===w);
+    const wValidated=wConges.filter(k=>conges[k].stat==='sg').length;
+    wCard.innerHTML=`
+      <div class="bcard-header">
+        <div class="bcard-logo" style="font-size:14px;font-weight:800">${w}</div>
+        <div class="bcard-year">${curYear}</div>
+      </div>
+      <div class="bcard-months">${mRowsHTML}</div>
+      <div class="bcard-footer">
+        <div class="bcard-stat"><strong style="color:#86efac">${wValidated}</strong>h validées</div>
+        <div class="bcard-stat"><strong style="color:#facc15">${wConges.filter(k=>conges[k].stat==='sy').length}</strong>h planifiées</div>
+        <div class="bcard-stat"><strong style="color:#fb923c">${wConges.filter(k=>conges[k].stat==='so').length}</strong>h en attente</div>
+        <div class="bcard-legend">
+          <div class="bcard-leg"><div class="bcard-leg-sq" style="background:rgba(147,197,253,.8)"></div>Jour</div>
+          <div class="bcard-leg"><div class="bcard-leg-sq" style="background:rgba(167,139,250,.8)"></div>Nuit</div>
+        </div>
+      </div>`;
+    wGrid.appendChild(wCard);
+  });
+  workerSection.appendChild(wGrid);
+
+  wrap.appendChild(section);
+  wrap.appendChild(workerSection);
+}
+
+// ══════════════════════════════════════════════════
+// TOOLTIP
+// ══════════════════════════════════════════════════
+function showTip(e,shift,w,h,cg){
+  const t=document.getElementById('tip');
+  const sl={sy:'Planifié',so:'En attente',sg:'Validé'};
+  t.textContent=cg?`${w} · ${shift.lbl} ${hlbl(h)} · ${sl[cg.stat]}`:`${w} · ${shift.lbl} ${hlbl(h)} · Cliquer pour ajouter`;
+  t.classList.add('show');t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-30)+'px';
+}
+function hideTip(){document.getElementById('tip').classList.remove('show');}
+
+// ══════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════
+let mKey=null,mShift=null,mStat='sy',mGid=null;
+
+function openModal(shift,w,h,key){
+  mKey=key;mShift=shift;
+  const cg=getConges(curYear)[key];mGid=cg?.gid||null;
+  document.getElementById('mTitle').textContent=mGid?'Modifier le congé':'Nouveau congé';
+  document.getElementById('btnDel').style.display=mGid?'inline-block':'none';
+  const isJ=shift.shift==='jour';
+  document.getElementById('mInfo').innerHTML=
+    `<strong>${DAYS_S[shift.weekday]} ${shift.lbl} ${curYear}</strong> &nbsp;·&nbsp;
+     ${isJ?'☀ Jour 06h–18h':'☾ Nuit 18h–06h'}
+     ${shift.ferie?`&nbsp;·&nbsp;<span style="color:#b45309">★ ${shift.ferieNom}</span>`:''}`;
+  const active=getActive(curYear);
+  const mw=document.getElementById('mWorker');
+  if(currentUser.isValidator){
+    mw.innerHTML=active.map(aw=>`<option value="${aw}"${aw===w?' selected':''}>${aw}</option>`).join('');
+    mw.disabled=false;
+  } else {
+    mw.innerHTML=`<option value="${currentUser.id}">${currentUser.id}</option>`;
+    mw.disabled=true;
+  }
+  const md=document.getElementById('mDay');
+  md.innerHTML=SHIFTS.filter(s=>s.month===curMonth).map(s=>
+    `<option value="${s.date}"${s.date===shift.date?' selected':''}>${s.lbl} (${s.shift==='jour'?'Jour':'Nuit'})</option>`
+  ).join('');
+  fillHours(shift,h,cg);
+  document.getElementById('mType').value=cg?.type||'conge';
+  document.getElementById('mMotif').value=cg?.motif||'';
+  const btnSg=document.getElementById('btnSg');
+  // En attente (so) available to everyone; Validé (sg) only for validators
+  if(!currentUser.isValidator){
+    btnSg.disabled=true;btnSg.style.opacity='.35';btnSg.style.cursor='not-allowed';
+    document.getElementById('btnSo').disabled=false;document.getElementById('btnSo').style.opacity='1';document.getElementById('btnSo').style.cursor='pointer';
+    setStat(cg?.stat==='sg'?'so':cg?.stat||'sy');
+  } else {
+    [document.getElementById('btnSo'),btnSg].forEach(b=>{b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';});
+    setStat(cg?.stat||'sy');
+  }
+  // Reset full day checkbox
+  const fdCb=document.getElementById('mFullDay');
+  if(fdCb){fdCb.checked=cg?.fullDay||false;toggleFullDay(fdCb);}
+  document.getElementById('ov').classList.add('open');
+}
+
+function shiftEndHour(shift){
+  // Natural end of shift: for Jour [6..17] → 18, for Nuit [18..5] → 6
+  const last=shift.hours[shift.hours.length-1];
+  return (last+1)%24;
+}
+function fillHours(shift,curH,cg){
+  const h1=document.getElementById('mH1'),h2=document.getElementById('mH2');
+  h1.innerHTML=shift.hours.map(h=>`<option value="${h}"${h===curH?' selected':''}>${hlbl(h)}</option>`).join('');
+  // End options: all shift hours (excluding first) + the natural end hour of the shift
+  const endOpts=[...shift.hours.slice(1), shiftEndHour(shift)];
+  const defEnd=cg?.hfin!==undefined?cg.hfin:shiftEndHour(shift);
+  h2.innerHTML=endOpts.map(h=>`<option value="${h}"${h===defEnd?' selected':''}>${hlbl(h)}</option>`).join('');
+}
+function toggleFullDay(cb){
+  const hoursRow=document.getElementById('hoursRow');
+  if(cb.checked){
+    hoursRow.style.opacity='.4';hoursRow.style.pointerEvents='none';
+    // Set to full shift automatically
+    if(mShift){
+      document.getElementById('mH1').value=mShift.hours[0];
+      document.getElementById('mH2').value=shiftEndHour(mShift);
+    }
+  } else {
+    hoursRow.style.opacity='1';hoursRow.style.pointerEvents='auto';
+  }
+}
+
+function onDayChange(){
+  const ds=document.getElementById('mDay').value;
+  const s=SHIFTS.find(x=>x.date===ds)||mShift;
+  fillHours(s,s.hours[0],null);
+}
+
+function setStat(s){mStat=s;document.querySelectorAll('.stat-btn').forEach(b=>b.classList.toggle('on',b.dataset.s===s));}
+function pickStat(b){if(!b.disabled)setStat(b.dataset.s);}
+
+function saveConge(){
+  const w=currentUser.isValidator?document.getElementById('mWorker').value:currentUser.id;
+  const ds=document.getElementById('mDay').value;
+  const type=document.getElementById('mType').value;
+  const motif=document.getElementById('mMotif').value;
+  const fullDay=document.getElementById('mFullDay').checked;
+  const shift=SHIFTS.find(s=>s.date===ds);
+  const hours=shift.hours;
+  const h1=fullDay?hours[0]:parseInt(document.getElementById('mH1').value);
+  const h2=fullDay?shiftEndHour(shift):parseInt(document.getElementById('mH2').value);
+  // Build range: all hours from h1 up to (not including) h2
+  const i1=hours.indexOf(h1);
+  const i2=hours.indexOf(h2)===-1?hours.length:hours.indexOf(h2);
+  const range=hours.slice(i1,Math.max(i1+1,i2));
+  const conges=getConges(curYear);
+  if(mGid) Object.keys(conges).forEach(k=>{if(conges[k].gid===mGid)delete conges[k];});
+  const id=mGid||gid++;
+  const statLabel={sy:'Planifié',so:'En attente',sg:'Validé'}[mStat]||mStat;
+  const typeLabel={conge:'Congé',formation:'Formation',visite:'Visite médicale'}[type]||type;
+  const isEdit=!!mGid;
+  range.forEach(h=>{conges[`${ds}|${w}|${h}`]={stat:mStat,type,motif,gid:id,hfin:h2,fullDay,by:currentUser.id};});
+  logAction(isEdit?'Modification':'Création',`${w} · ${ds} · ${hlbl(h1)}–${hlbl(h2)} · ${typeLabel} · ${statLabel}${motif?' · '+motif:''}`);
+  save();closeModal();renderPlanning();
+}
+
+function delConge(){
+  const conges=getConges(curYear);
+  // Get info before deleting
+  const firstKey=Object.keys(conges).find(k=>conges[k].gid===mGid);
+  const cg=firstKey?conges[firstKey]:null;
+  if(mGid) Object.keys(conges).forEach(k=>{if(conges[k].gid===mGid)delete conges[k];});
+  if(cg&&firstKey){
+    const parts=firstKey.split('|');
+    logAction('Suppression',`${parts[1]} · ${parts[0]} · ${hlbl(parseInt(parts[2]))} · par ${currentUser.id}`);
+  }
+  save();closeModal();renderPlanning();
+}
+
+function closeModal(){document.getElementById('ov').classList.remove('open');mKey=null;mGid=null;}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target===document.getElementById('ov'))closeModal();});
+
+// ══════════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════════
+function renderHistory(){
+  const wrap=document.getElementById('histWrap');wrap.innerHTML='';
+  const filtered=history.filter(e=>{
+    const wu=document.getElementById('hfUser')?.value||'';
+    const wa=document.getElementById('hfAction')?.value||'';
+    return (!wu||e.user===wu)&&(!wa||e.action===wa);
+  });
+  wrap.innerHTML=`
+    <div class="hist-filter">
+      <select id="hfUser" onchange="renderHistory()">
+        <option value="">Tous les utilisateurs</option>
+        ${[...new Set(history.map(e=>e.user))].map(u=>`<option>${u}</option>`).join('')}
+      </select>
+      <select id="hfAction" onchange="renderHistory()">
+        <option value="">Toutes les actions</option>
+        <option value="Création">Création</option>
+        <option value="Modification">Modification</option>
+        <option value="Suppression">Suppression</option>
+      </select>
+      <span class="hist-count">${filtered.length} entrée${filtered.length!==1?'s':''}</span>
+    </div>
+    <table class="hist-table">
+      <thead><tr><th>Date</th><th>Heure</th><th>Utilisateur</th><th>Action</th><th>Détail</th></tr></thead>
+      <tbody>${filtered.length?filtered.map(e=>{
+        const ac={Création:'hist-create',Modification:'hist-edit',Suppression:'hist-delete'}[e.action]||'';
+        return `<tr>
+          <td style="white-space:nowrap;color:#6b7280">${e.date}</td>
+          <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;color:#6b7280">${e.time}</td>
+          <td><span class="hist-user">${e.user}</span></td>
+          <td><span class="hist-action ${ac}">${e.action}</span></td>
+          <td style="color:#374151">${e.detail}</td>
+        </tr>`;
+      }).join(''):`<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:24px">Aucune action enregistrée</td></tr>`}
+      </tbody>
+    </table>`;
+}
+
+function openQuickRequest(){
+  // Open modal with first available shift in current month, defaulting to user's own column
+  const mShifts=SHIFTS.filter(s=>s.month===curMonth);
+  if(!mShifts.length){alert('Aucune journée travaillée ce mois-ci.');return;}
+  const shift=mShifts[0];
+  const w=currentUser.id;
+  const h=shift.hours[0];
+  const key=`${shift.date}|${w}|${h}`;
+  openModal(shift,w,h,key);
+}
+
+
+function roleBadge(role){
+  const map={
+    'Contremaître':'role-cm','Technicien senior':'role-sr',
+    'Technicien 1st Line':'role-1l','Technicien polyvalent':'role-pv','Technicien':'role-tc'
+  };
+  return `<span class="role-badge ${map[role]||'role-tc'}">${role}</span>`;
+}
+
+function presenceBadge(m){
+  if(!m.fullYear&&!m.dateDebut&&!m.dateFin) return `<span class="presence-badge presence-inactive">Inactif / ponctuel</span>`;
+  if(m.fullYear) return `<span class="presence-badge presence-full">Toute l'année</span>`;
+  const d=m.dateDebut&&m.dateFin?`${m.dateDebut} → ${m.dateFin}`:m.dateDebut||m.dateFin||'Période partielle';
+  return `<span class="presence-badge presence-part">${d}</span>`;
+}
+
+function renderTeam(){
+  const wrap=document.getElementById('teamWrap');
+  wrap.innerHTML='';
+  const team=getTeam();
+
+  // ── Validators section (read-only) ──
+  const vsec=document.createElement('div');vsec.className='team-section';
+  vsec.innerHTML=`<div class="team-section-title"><span>Encadrement</span></div>
+  <table class="team-table">
+    <thead><tr><th>ID</th><th>Rôle</th><th>Présence</th><th>Remarque</th></tr></thead>
+    <tbody>${VALIDATOR_TEAM.map(m=>`<tr>
+      <td><strong style="font-family:'IBM Plex Mono',monospace">${m.id}</strong></td>
+      <td>${roleBadge(m.role)}</td>
+      <td><span class="presence-badge presence-full">Toute l'année</span></td>
+      <td style="color:#9ca3af;font-size:12px">—</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+  wrap.appendChild(vsec);
+
+  // ── Technicians section (editable) ──
+  const tsec=document.createElement('div');tsec.className='team-section';
+  const hdr=document.createElement('div');hdr.className='team-section-title';
+  hdr.innerHTML=`<span>Techniciens (${team.length})</span><button class="btn-add-member" onclick="toggleAddForm()">+ Ajouter un membre</button>`;
+  tsec.appendChild(hdr);
+
+  // Add form
+  const form=document.createElement('div');form.className='team-form';form.id='addMemberForm';
+  form.innerHTML=`
+    <div class="tf-grid">
+      <div class="tf-field"><label>Initiales (ID)</label><input id="tfId" maxlength="6" placeholder="ex : ABC" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="tf-field"><label>Rôle</label>
+        <select id="tfRole">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select>
+      </div>
+      <div class="tf-field"><label>Présence</label>
+        <select id="tfFullYear" onchange="togglePresenceFields(this)">
+          <option value="1">Toute l'année</option>
+          <option value="0">Période partielle / Remplacement</option>
+        </select>
+      </div>
+    </div>
+    <div class="tf-grid" id="presenceFields" style="display:none">
+      <div class="tf-field"><label>Date début</label><input id="tfDebut" type="date"></div>
+      <div class="tf-field"><label>Date fin</label><input id="tfFin" type="date"></div>
+      <div class="tf-field"><label>Actif dans la grille</label>
+        <label class="team-toggle" style="margin-top:8px">
+          <div class="toggle-sw on" id="tfActiveSw" onclick="toggleActive(this)"></div>
+          <span id="tfActiveLabel">Actif</span>
+        </label>
+      </div>
+    </div>
+    <div class="tf-grid">
+      <div class="tf-field" style="grid-column:1/-1"><label>Remarque</label><textarea id="tfRemarque" placeholder="ex : Remplaçant de JMHC, présent de mars à août"></textarea></div>
+    </div>
+    <div class="tf-actions">
+      <button class="tf-btn-cancel" onclick="toggleAddForm()">Annuler</button>
+      <button class="tf-btn-save" onclick="addMember()">Ajouter le membre</button>
+    </div>`;
+  tsec.appendChild(form);
+
+  // Table
+  const tbl=document.createElement('table');tbl.className='team-table';
+  tbl.innerHTML=`<thead><tr><th>ID</th><th>Rôle</th><th>Présence</th><th>Actif ${curYear}</th><th>Remarque</th><th></th></tr></thead>`;
+  const tbody=document.createElement('tbody');
+  const active=getActive(curYear);
+
+  team.forEach((m,idx)=>{
+    const isActive=active.includes(m.id);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><strong style="font-family:'IBM Plex Mono',monospace">${m.id}</strong></td>
+      <td>${roleBadge(m.role)}</td>
+      <td>${presenceBadge(m)}</td>
+      <td>
+        <label class="team-toggle" onclick="toggleMemberActive('${m.id}',${idx})">
+          <div class="toggle-sw ${isActive?'on':''}"></div>
+          <span style="font-size:12px">${isActive?'Actif':'Inactif'}</span>
+        </label>
+      </td>
+      <td style="font-size:12px;color:#6b7280;max-width:200px">${m.remarque||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-icon" onclick="editMember(${idx})" title="Modifier">✏</button>
+        <button class="btn-icon danger" onclick="deleteMember(${idx},'${m.id}')" title="Supprimer" style="margin-left:4px">🗑</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  tsec.appendChild(tbl);
+  wrap.appendChild(tsec);
+}
+
+let tfActiveState=true;
+function toggleActive(sw){
+  tfActiveState=!tfActiveState;
+  sw.classList.toggle('on',tfActiveState);
+  document.getElementById('tfActiveLabel').textContent=tfActiveState?'Actif':'Inactif';
+}
+function togglePresenceFields(sel){
+  document.getElementById('presenceFields').style.display=sel.value==='0'?'grid':'none';
+}
+function toggleAddForm(){
+  const f=document.getElementById('addMemberForm');
+  f.classList.toggle('open');
+  if(f.classList.contains('open')){
+    // Reset form
+    document.getElementById('tfId').value='';
+    document.getElementById('tfRole').value='Technicien';
+    document.getElementById('tfFullYear').value='1';
+    document.getElementById('presenceFields').style.display='none';
+    document.getElementById('tfDebut').value='';
+    document.getElementById('tfFin').value='';
+    document.getElementById('tfRemarque').value='';
+    tfActiveState=true;
+    document.getElementById('tfActiveSw').classList.add('on');
+    document.getElementById('tfActiveLabel').textContent='Actif';
+    document.getElementById('addMemberForm').dataset.editIdx='';
+  }
+}
+
+function addMember(){
+  const id=document.getElementById('tfId').value.trim().toUpperCase();
+  if(!id){alert("L'ID ne peut pas \u00eatre vide.");return;}
+  const team=getTeam();
+  if(team.find(m=>m.id===id)||VALIDATORS.includes(id)){
+    alert(`L'ID "${id}" existe déjà.`);return;
+  }
+  const isFullYear=document.getElementById('tfFullYear').value==='1';
+  const newMember={
+    id,
+    role:document.getElementById('tfRole').value,
+    fullYear:isFullYear,
+    dateDebut:isFullYear?'':document.getElementById('tfDebut').value,
+    dateFin:isFullYear?'':document.getElementById('tfFin').value,
+    remarque:document.getElementById('tfRemarque').value,
+  };
+  team.push(newMember);
+  store.team=team;
+  // Activate if requested
+  if(tfActiveState){
+    const act=getActive(curYear);
+    if(!act.includes(id)) act.push(id);
+  }
+  logAction('Équipe — Ajout',`${id} · ${newMember.role} · ${newMember.fullYear?"Toute l'ann\u00e9e":"P\u00e9riode partielle"}`);
+  save();toggleAddForm();buildFilter();initLogin();renderTeam();
+}
+
+function deleteMember(idx,id){
+  if(!confirm(`Supprimer ${id} de l'équipe ? Ses congés historiques seront conservés.`)) return;
+  const team=getTeam();
+  team.splice(idx,1);
+  store.team=team;
+  // Remove from active
+  Object.keys(activeMap).forEach(y=>{
+    activeMap[y]=activeMap[y].filter(w=>w!==id);
+  });
+  logAction('Équipe — Suppression',`${id} retiré de l'équipe`);
+  save();buildFilter();initLogin();renderTeam();
+}
+
+function editMember(idx){
+  const team=getTeam();
+  const m=team[idx];
+  const f=document.getElementById('addMemberForm');
+  if(!f.classList.contains('open')) f.classList.add('open');
+  document.getElementById('tfId').value=m.id;
+  document.getElementById('tfId').disabled=true; // Can't change ID when editing
+  document.getElementById('tfRole').value=m.role;
+  document.getElementById('tfFullYear').value=m.fullYear?'1':'0';
+  document.getElementById('presenceFields').style.display=m.fullYear?'none':'grid';
+  document.getElementById('tfDebut').value=m.dateDebut||'';
+  document.getElementById('tfFin').value=m.dateFin||'';
+  document.getElementById('tfRemarque').value=m.remarque||'';
+  const active=getActive(curYear);
+  tfActiveState=active.includes(m.id);
+  document.getElementById('tfActiveSw').classList.toggle('on',tfActiveState);
+  document.getElementById('tfActiveLabel').textContent=tfActiveState?'Actif':'Inactif';
+  document.getElementById('addMemberForm').dataset.editIdx=String(idx);
+  // Change save button to update
+  const saveBtn=f.querySelector('.tf-btn-save');
+  saveBtn.textContent='Mettre à jour';
+  saveBtn.onclick=()=>updateMember(idx);
+}
+
+function updateMember(idx){
+  const team=getTeam();
+  const m=team[idx];
+  const isFullYear=document.getElementById('tfFullYear').value==='1';
+  m.role=document.getElementById('tfRole').value;
+  m.fullYear=isFullYear;
+  m.dateDebut=isFullYear?'':document.getElementById('tfDebut').value;
+  m.dateFin=isFullYear?'':document.getElementById('tfFin').value;
+  m.remarque=document.getElementById('tfRemarque').value;
+  store.team=team;
+  // Update active state
+  const act=getActive(curYear);
+  const wasActive=act.includes(m.id);
+  if(tfActiveState&&!wasActive) act.push(m.id);
+  else if(!tfActiveState&&wasActive) activeMap[curYear]=act.filter(w=>w!==m.id);
+  logAction('Équipe — Modification',`${m.id} · ${m.role} · actif:${tfActiveState}`);
+  // Reset form
+  document.getElementById('tfId').disabled=false;
+  const saveBtn=document.getElementById('addMemberForm').querySelector('.tf-btn-save');
+  saveBtn.textContent='Ajouter le membre';saveBtn.onclick=addMember;
+  save();toggleAddForm();buildFilter();initLogin();renderTeam();
+}
+
+function toggleMemberActive(id,idx){
+  const act=getActive(curYear);
+  const isActive=act.includes(id);
+  if(isActive) activeMap[curYear]=act.filter(w=>w!==id);
+  else act.push(id);
+  logAction('Équipe — Présence',`${id} → ${isActive?'désactivé':'activé'} pour ${curYear}`);
+  save();buildFilter();renderTeam();renderPlanning();
+}
+
+function renderAll(){
+  renderMonthNav();
+  if(curView==='planning') renderPlanning();
+  else if(curView==='calendar') renderCalendar();
+  else if(curView==='history') renderHistory();
+  else if(curView==='team') renderTeam();
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+load();
+initLogin();
+// Default to current year
+const now=new Date();
+curYear=now.getFullYear()>=2026?now.getFullYear():2026;
+curMonth=now.getFullYear()===curYear?now.getMonth():0;
+</script>
+</body>
+</html>
